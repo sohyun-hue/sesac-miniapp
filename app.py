@@ -129,14 +129,14 @@ if st.session_state.get("title_photo_data"):
     title_image = (
         '<img alt="무작위 사진" '
         f'src="data:image/jpeg;base64,{st.session_state["title_photo_data"]}" '
-        'style="width:120px;height:96px;object-fit:cover;border-radius:10px;flex:0 0 auto;">'
+        'style="width:240px;height:192px;object-fit:cover;border-radius:10px;flex:0 0 auto;">'
     )
 else:
     title_image = ""
 st.markdown(
-    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;flex-wrap:nowrap;">'
+    '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:1rem;">'
     f'{title_image}'
-    '<h1 style="margin:0;min-width:0;flex:1 1 0;overflow-wrap:anywhere;'
+    '<h1 style="margin:0;min-width:0;overflow-wrap:anywhere;'
     'font-size:clamp(1.25rem,5.8vw,2.75rem);line-height:1.15;">면접 질문 도우미</h1>'
     '</div>',
     unsafe_allow_html=True,
