@@ -110,3 +110,4 @@ Codex 가 파일을 바꿀 때마다 아래 표에 한 줄씩 더합니다(AGENT
 | 2026-12-07 | 앱 이름을 면접 질문 도우미로 변경하고 화면 아이콘 색상 정리 | `app.py` | 탭·화면 이름을 맞추고 질문 분석 아이콘을 노란 별로 바꿈 |
 | 2026-12-07 | Streamlit Community Cloud 배포 주소 기록 | `README.md` | 실제 동작을 확인한 공개 앱 주소를 추가 |
 | 2026-12-07 | 모든 직무 면접과 경험 연결 지원으로 재설계 | `app.py`, `requirements.md`, `test_app.py`, `test_log.md`, `docs/superpowers/plans/2026-12-07-transferable-interview-coaching.md` | 직무 차단을 없애고 전이 역량·근거 부족 역량을 구분하도록 질문과 분석 기준을 확장 |
+| 2026-12-07 | 사이트 제목 옆에 제공한 사진 5장 중 하나를 방문할 때마다 무작위로 표시 | `app.py`, `assets/title_photos/IMG_4347.JPG`, `assets/title_photos/IMG_4348.JPG`, `assets/title_photos/IMG_4349.JPG`, `assets/title_photos/IMG_4351.JPG`, `assets/title_photos/IMG_4352.JPG` | 제목 옆에 작은 사진을 배치하고 방문 세션마다 이미지 하나를 선택하도록 변경 |

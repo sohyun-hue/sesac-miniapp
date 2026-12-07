@@ -2,7 +2,9 @@
 # 실행: uv run streamlit run app.py
 # "바꿀 자리" 주석 세 곳을 내 주제에 맞게 바꿉니다.
 import os
+import random
 import re
+from pathlib import Path
 
 import requests
 import streamlit as st
@@ -115,7 +117,16 @@ except (AttributeError, FileNotFoundError):
 
 # 바꿀 자리: 화면 글(탭 제목, 제목, 설명, 입력 칸 이름, 버튼 글자, 안내 문장)
 st.set_page_config(page_title="면접 질문 도우미")
-st.title("면접 질문 도우미")
+title_photos = sorted((Path(__file__).parent / "assets" / "title_photos").glob("IMG_*.JPG"))
+if title_photos and "title_photo" not in st.session_state:
+    st.session_state["title_photo"] = str(random.choice(title_photos))
+
+photo_col, title_col = st.columns([1, 7], vertical_alignment="center", gap="small")
+with photo_col:
+    if st.session_state.get("title_photo"):
+        st.image(st.session_state["title_photo"], width=40)
+with title_col:
+    st.title("면접 질문 도우미")
 st.write("어떤 직무든 채용 공고와 나의 경험을 바탕으로 예상 질문을 만들고, 두 내용을 연결해 답변을 준비합니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
