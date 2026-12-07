@@ -125,8 +125,8 @@ except (AttributeError, FileNotFoundError):
     pass
 
 # 바꿀 자리: 화면 글(탭 제목, 제목, 설명, 입력 칸 이름, 버튼 글자, 안내 문장)
-st.set_page_config(page_title="면접 콕콕")
-st.title("면접 콕콕")
+st.set_page_config(page_title="면접 질문 도우미")
+st.title("면접 질문 도우미")
 st.write("채용 공고와 나의 경험으로 예상 질문을 만들고, 답변 준비에 필요한 핵심 내용을 살펴봅니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
@@ -159,7 +159,7 @@ if st.session_state.get("generated_questions_answer"):
 
 st.divider()
 with st.container(border=True):
-    st.markdown("#### 🎯 예상 질문 분석")
+    st.markdown("#### ⭐ 예상 질문 분석")
     st.caption("위에서 만든 예상 질문을 선택하면 출제 의도와 답변의 핵심 내용을 알려 줍니다.")
     question_options = st.session_state.get("generated_question_options", [])
     selected_question = st.selectbox(
