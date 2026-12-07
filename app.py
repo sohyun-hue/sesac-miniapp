@@ -1,6 +1,7 @@
 # 미니 앱: Streamlit 화면 하나에 Solar 호출을 이은 앱입니다.
 # 실행: uv run streamlit run app.py
 # "바꿀 자리" 주석 세 곳을 내 주제에 맞게 바꿉니다.
+import base64
 import os
 import random
 import re
@@ -120,13 +121,26 @@ st.set_page_config(page_title="면접 질문 도우미")
 title_photos = sorted((Path(__file__).parent / "assets" / "title_photos").glob("IMG_*.JPG"))
 if title_photos and "title_photo" not in st.session_state:
     st.session_state["title_photo"] = str(random.choice(title_photos))
+if st.session_state.get("title_photo") and "title_photo_data" not in st.session_state:
+    image_bytes = Path(st.session_state["title_photo"]).read_bytes()
+    st.session_state["title_photo_data"] = base64.b64encode(image_bytes).decode("ascii")
 
-photo_col, title_col = st.columns([1, 7], vertical_alignment="center", gap="small")
-with photo_col:
-    if st.session_state.get("title_photo"):
-        st.image(st.session_state["title_photo"], width=40)
-with title_col:
-    st.title("면접 질문 도우미")
+if st.session_state.get("title_photo_data"):
+    title_image = (
+        '<img alt="무작위 사진" '
+        f'src="data:image/jpeg;base64,{st.session_state["title_photo_data"]}" '
+        'style="width:120px;height:96px;object-fit:cover;border-radius:10px;flex:0 0 auto;">'
+    )
+else:
+    title_image = ""
+st.markdown(
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;flex-wrap:nowrap;">'
+    f'{title_image}'
+    '<h1 style="margin:0;min-width:0;flex:1 1 0;overflow-wrap:anywhere;'
+    'font-size:clamp(1.25rem,5.8vw,2.75rem);line-height:1.15;">면접 질문 도우미</h1>'
+    '</div>',
+    unsafe_allow_html=True,
+)
 st.write("어떤 직무든 채용 공고와 나의 경험을 바탕으로 예상 질문을 만들고, 두 내용을 연결해 답변을 준비합니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
