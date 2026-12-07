@@ -10,7 +10,11 @@ from dotenv import load_dotenv
 from solar import chat
 
 # 바꿀 자리: SYSTEM_PROMPT 와 생성 파라미터
-SYSTEM_PROMPT = "너는 글을 요약하는 도우미다. 받은 글을 한국어 세 줄로 요약한다. 글에 없는 내용은 쓰지 않는다."
+SYSTEM_PROMPT = """너는 글을 요약하는 도우미다.
+사용자가 제공한 글의 핵심 내용을 한국어로 정확히 5줄로 요약한다.
+각 줄에는 서로 다른 핵심 내용을 담고, 한 줄에 하나의 문장만 쓴다.
+번호, 제목, 서론, 결론, 빈 줄을 추가하지 않는다.
+원문에 없는 정보나 추측은 쓰지 않는다."""
 MODEL = "solar-mini-4-5"
 TEMPERATURE = 0.3  # 낮을수록 같은 입력에 비슷한 답이 나옵니다
 MAX_TOKENS = 2000  # 답 길이의 상한(토큰 수). 작으면 답이 중간에 잘립니다
@@ -61,17 +65,18 @@ def run_feature(feature, *inputs):
 load_dotenv(".env", override=True)  # 화면을 다시 그릴 때마다 .env 를 다시 읽습니다
 
 # 바꿀 자리: 화면 글(탭 제목, 제목, 설명, 입력 칸 이름, 버튼 글자, 안내 문장)
-st.set_page_config(page_title="글 세 줄 요약")
-st.title("글 세 줄 요약")
-st.write("글을 붙여 넣고 버튼을 누르면 Solar 가 세 줄로 요약합니다.")
+st.set_page_config(page_title="글 다섯 줄 요약")
+st.title("글 다섯 줄 요약")
+st.write("글을 붙여 넣고 버튼을 누르면 핵심 내용을 한국어 다섯 줄로 요약합니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
 
-text = st.text_area("요약할 글")
-if st.button("요약하기", type="primary"):
+text = st.text_area("요약할 글", placeholder="요약할 내용을 붙여 넣어 주세요.")
+if st.button("다섯 줄로 요약하기", type="primary"):
     if not text.strip():
         st.info("입력 칸이 비어 있습니다. 내용을 적은 뒤 다시 누릅니다.")  # 빈 입력은 호출하지 않습니다
     else:
         answer = run_feature(feature_1, text)
         if answer:
-            st.write(answer)
+            st.subheader("요약")
+            st.text(answer)
