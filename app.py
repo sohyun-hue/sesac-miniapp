@@ -351,7 +351,7 @@ fortune_html = f"""
   .fortune-message {{ position: absolute; z-index: 1; top: 27%; left: 26%; width: 48%; height: 40%; box-sizing: border-box; display: grid; place-items: center; overflow: hidden; color: #514230; font-family: 'Gowun Batang', serif; font-size: clamp(7px,1.8vw,9px); font-weight: 600; line-height: 1.08; text-align: center; overflow-wrap: anywhere; opacity: 0; visibility: hidden; transition: opacity 180ms ease; pointer-events: none; }}
   .fortune-message.is-active {{ visibility: visible; }}
   .fortune-message.is-visible {{ opacity: 1; }}
-  @media (max-width: 520px) {{ .app-header {{ grid-template-columns: minmax(0,1fr) min(170px,42vw); column-gap: 6px; }} .app-header:has(.fortune-button.is-broken) {{ grid-template-columns: minmax(0,1fr) min(184px,56vw); }} .fortune-button {{ width: min(108px,28vw); margin-right: 0; }} .fortune-button.is-broken {{ width: min(184px,56vw); }} .fortune-message {{ font-size: 7.5px; line-height: 1; }} }}
+  @media (max-width: 520px) {{ .app-header {{ grid-template-columns: minmax(0,1fr) min(152px,44vw); column-gap: 6px; }} .app-header:has(.fortune-button.is-broken) {{ grid-template-columns: minmax(0,1fr) min(184px,56vw); }} .brand h1 {{ font-size: 18px; }} .fortune-button {{ width: min(108px,28vw); margin-right: 0; }} .fortune-button.is-broken {{ width: min(184px,56vw); }} .fortune-message {{ font-size: 7.5px; line-height: 1; }} }}
   @media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }} }}
 </style>
 <script>
