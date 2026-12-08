@@ -2,6 +2,7 @@
 # 실행: uv run streamlit run app.py
 # "바꿀 자리" 주석 세 곳을 내 주제에 맞게 바꿉니다.
 import base64
+import json
 import os
 import random
 import re
@@ -129,18 +130,95 @@ if st.session_state.get("title_photo_data"):
     title_image = (
         '<img alt="무작위 사진" '
         f'src="data:image/jpeg;base64,{st.session_state["title_photo_data"]}" '
-        'style="width:240px;height:192px;object-fit:cover;border-radius:10px;flex:0 0 auto;">'
+        'style="width:min(240px,100%);height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:10px;">'
     )
 else:
     title_image = ""
-st.markdown(
-    '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:1rem;">'
-    f'{title_image}'
-    '<h1 style="margin:0;min-width:0;overflow-wrap:anywhere;'
-    'font-size:clamp(1.25rem,5.8vw,2.75rem);line-height:1.15;">면접 질문 도우미</h1>'
-    '</div>',
-    unsafe_allow_html=True,
-)
+
+fortune_cookie_path = Path(__file__).parent / "assets" / "fortune_cookie.jpg"
+try:
+    fortune_cookie_data = base64.b64encode(fortune_cookie_path.read_bytes()).decode("ascii")
+except OSError:
+    fortune_cookie_data = ""
+fortune_messages = [
+    "초록 물결이 톡톡 튀는 젊음처럼",
+    "넓은 세상에서 큰 꿈을 펼쳐라",
+    "가장 넓은 길은 언제나 내 마음속에",
+    "나의 꿈은 맑은 바람이 되어서",
+    "넓은 하늘로의 비상을 꿈꾸며",
+    "많고 많은 사람 중에 그대 한 사람",
+    "너무나 맑고 초롱한 그 중 하나 별이여",
+    "그대만큼 사랑스러운 사람을 본 일이 없다",
+    "큰 바다 넓은 하늘을 우리는 가졌노라",
+    "흙에서 자란 내 마음 파아란 하늘빛",
+    "넓음과 깊음을 가슴에 채우며",
+]
+fortune_html = f"""
+<header class="app-header">
+  <div class="brand">
+    {title_image}
+    <h1>면접 질문 도우미</h1>
+  </div>
+  <button class="fortune-button" type="button" aria-label="포춘쿠키를 열고 응원 메시지 받기">
+    <span class="cookie-half cookie-left" aria-hidden="true"></span>
+    <span class="cookie-half cookie-right" aria-hidden="true"></span>
+    <span class="cookie-fallback" aria-hidden="true">🥠</span>
+  </button>
+  <div class="fortune-message" aria-live="polite" aria-atomic="true"></div>
+</header>
+<style>
+  html, body {{ margin: 0; padding: 0; overflow: hidden; background: transparent; }}
+  .app-header {{ box-sizing: border-box; display: grid; grid-template-columns: minmax(0,1fr) 76px; grid-template-areas: "brand cookie" "message message"; column-gap: 12px; row-gap: 8px; width: 100%; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }}
+  .brand {{ grid-area: brand; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }}
+  .brand h1 {{ margin: 0; min-width: 0; overflow-wrap: anywhere; color: CanvasText; font-size: clamp(1.25rem,5.8vw,2.75rem); line-height: 1.15; }}
+  .fortune-button {{ grid-area: cookie; justify-self: end; position: relative; display: grid; place-items: center; margin: 2px 10px 0 0; width: 74px; height: 58px; padding: 0; border: 0; background: transparent; cursor: pointer; }}
+  .fortune-button:focus-visible {{ outline: 3px solid #69a77a; outline-offset: 2px; border-radius: 12px; }}
+  .cookie-half {{ position: absolute; inset: 2px 3px; background-image: url("data:image/jpeg;base64,{fortune_cookie_data}"); background-size: 190px 190px; background-position: -27px -38px; background-repeat: no-repeat; transition: transform 440ms cubic-bezier(.2,.8,.25,1); }}
+  .cookie-left {{ clip-path: polygon(0 0,50% 0,50% 100%,0 100%); transform: translateX(1px) rotate(-2deg); }}
+  .cookie-right {{ clip-path: polygon(50% 0,100% 0,100% 100%,50% 100%); transform: translateX(-1px) rotate(2deg); }}
+  .fortune-button.is-broken .cookie-left {{ transform: translate(-12px,-4px) rotate(-24deg); }}
+  .fortune-button.is-broken .cookie-right {{ transform: translate(12px,-4px) rotate(25deg); }}
+  .cookie-fallback {{ display: none; font-size: 38px; line-height: 1; }}
+  .fortune-button.no-cookie-image .cookie-half {{ display: none; }}
+  .fortune-button.no-cookie-image .cookie-fallback {{ display: inline-block; }}
+  .fortune-message {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; opacity: 0; }}
+  .fortune-message.is-active {{ position: static; grid-area: message; width: auto; height: auto; margin: 0; padding: 8px 12px; box-sizing: border-box; overflow: visible; clip: auto; white-space: normal; border-radius: 10px; background: #fff7ed; color: #514230; font-size: clamp(13px, 4vw, 16px); font-weight: 600; line-height: 1.35; text-align: center; transform: translateY(-4px); transition: opacity 220ms ease, transform 220ms ease; }}
+  .fortune-message.is-visible {{ opacity: 1; transform: translateY(0); }}
+  @media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }} }}
+</style>
+<script>
+  const messages = {json.dumps(fortune_messages, ensure_ascii=False)};
+  const button = document.querySelector('.fortune-button');
+  const message = document.querySelector('.fortune-message');
+  const cookieLeft = document.querySelector('.cookie-left');
+  const fortuneImage = new Image();
+  let revealTimer = null;
+  fortuneImage.onerror = () => button.classList.add('no-cookie-image');
+  if ({'true' if fortune_cookie_data else 'false'}) {{
+    fortuneImage.src = 'data:image/jpeg;base64,{fortune_cookie_data}';
+  }} else {{
+    button.classList.add('no-cookie-image');
+  }}
+  button.addEventListener('click', () => {{
+    if (revealTimer !== null) window.clearTimeout(revealTimer);
+    const nextMessage = messages[Math.floor(Math.random() * messages.length)];
+    message.classList.remove('is-visible');
+    message.textContent = '';
+    message.classList.remove('is-active');
+    button.classList.remove('is-broken');
+    void button.offsetWidth;
+    button.classList.add('is-broken');
+    const breakDuration = parseFloat(window.getComputedStyle(cookieLeft).transitionDuration) * 1000;
+    revealTimer = window.setTimeout(() => {{
+      message.textContent = nextMessage;
+      message.classList.add('is-active');
+      void message.offsetWidth;
+      message.classList.add('is-visible');
+    }}, breakDuration + 30);
+  }});
+</script>
+"""
+st.iframe(fortune_html, height="content", title="면접 도우미와 포춘쿠키")
 st.write("어떤 직무든 채용 공고와 나의 경험을 바탕으로 예상 질문을 만들고, 두 내용을 연결해 답변을 준비합니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
