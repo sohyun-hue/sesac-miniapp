@@ -135,7 +135,7 @@ if st.session_state.get("title_photo_data"):
 else:
     title_image = ""
 
-fortune_cookie_path = Path(__file__).parent / "assets" / "fortune_cookie.jpg"
+fortune_cookie_path = Path(__file__).parent / "assets" / "fortune_cookie_cutout.png"
 try:
     fortune_cookie_data = base64.b64encode(fortune_cookie_path.read_bytes()).decode("ascii")
 except OSError:
@@ -163,39 +163,41 @@ fortune_html = f"""
     <span class="cookie-half cookie-left" aria-hidden="true"></span>
     <span class="cookie-half cookie-right" aria-hidden="true"></span>
     <span class="cookie-fallback" aria-hidden="true">🥠</span>
+    <span class="fortune-message" aria-live="polite" aria-atomic="true"></span>
   </button>
-  <div class="fortune-message" aria-live="polite" aria-atomic="true"></div>
 </header>
 <style>
   html, body {{ margin: 0; padding: 0; overflow: hidden; background: transparent; }}
-  .app-header {{ box-sizing: border-box; display: grid; grid-template-columns: minmax(0,1fr) 76px; grid-template-areas: "brand cookie" "message message"; column-gap: 12px; row-gap: 8px; width: 100%; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }}
+  .app-header {{ box-sizing: border-box; display: grid; grid-template-columns: minmax(0,1fr) min(220px,48vw); grid-template-areas: "brand cookie"; column-gap: 12px; width: 100%; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }}
   .brand {{ grid-area: brand; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }}
   .brand h1 {{ margin: 0; min-width: 0; overflow-wrap: anywhere; color: CanvasText; font-size: clamp(1.25rem,5.8vw,2.75rem); line-height: 1.15; }}
-  .fortune-button {{ grid-area: cookie; justify-self: end; position: relative; display: grid; place-items: center; margin: 2px 10px 0 0; width: 74px; height: 58px; padding: 0; border: 0; background: transparent; cursor: pointer; }}
+  .fortune-button {{ grid-area: cookie; justify-self: end; align-self: start; position: relative; display: block; margin: 2px 10px 0 0; width: min(122px,30vw); aspect-ratio: 3 / 1; padding: 0; border: 0; background: transparent; cursor: pointer; transition: width 300ms ease; }}
+  .fortune-button.is-broken {{ width: min(216px,46vw); }}
   .fortune-button:focus-visible {{ outline: 3px solid #69a77a; outline-offset: 2px; border-radius: 12px; }}
-  .cookie-half {{ position: absolute; inset: 2px 3px; background-image: url("data:image/jpeg;base64,{fortune_cookie_data}"); background-size: 190px 190px; background-position: -27px -38px; background-repeat: no-repeat; transition: transform 440ms cubic-bezier(.2,.8,.25,1); }}
-  .cookie-left {{ clip-path: polygon(0 0,50% 0,50% 100%,0 100%); transform: translateX(1px) rotate(-2deg); }}
-  .cookie-right {{ clip-path: polygon(50% 0,100% 0,100% 100%,50% 100%); transform: translateX(-1px) rotate(2deg); }}
-  .fortune-button.is-broken .cookie-left {{ transform: translate(-12px,-4px) rotate(-24deg); }}
-  .fortune-button.is-broken .cookie-right {{ transform: translate(12px,-4px) rotate(25deg); }}
-  .cookie-fallback {{ display: none; font-size: 38px; line-height: 1; }}
+  .cookie-half {{ position: absolute; inset: 0; background-image: url("data:image/png;base64,{fortune_cookie_data}"); background-size: 100% 100%; background-repeat: no-repeat; transition: transform 440ms cubic-bezier(.2,.8,.25,1); }}
+  .cookie-left {{ clip-path: polygon(0 0,50% 0,50% 100%,0 100%); transform: translateX(1px) rotate(-1deg); }}
+  .cookie-right {{ clip-path: polygon(50% 0,100% 0,100% 100%,50% 100%); transform: translateX(-1px) rotate(1deg); }}
+  .fortune-button.is-broken .cookie-left {{ transform: translate(-10px,-4px) rotate(-5deg); }}
+  .fortune-button.is-broken .cookie-right {{ transform: translate(10px,-4px) rotate(5deg); }}
+  .cookie-fallback {{ display: none; position: absolute; inset: 0; place-content: center; font-size: 38px; line-height: 1; }}
   .fortune-button.no-cookie-image .cookie-half {{ display: none; }}
-  .fortune-button.no-cookie-image .cookie-fallback {{ display: inline-block; }}
-  .fortune-message {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; opacity: 0; }}
-  .fortune-message.is-active {{ position: static; grid-area: message; width: auto; height: auto; margin: 0; padding: 8px 12px; box-sizing: border-box; overflow: visible; clip: auto; white-space: normal; border-radius: 10px; background: #fff7ed; color: #514230; font-size: clamp(13px, 4vw, 16px); font-weight: 600; line-height: 1.35; text-align: center; transform: translateY(-4px); transition: opacity 220ms ease, transform 220ms ease; }}
-  .fortune-message.is-visible {{ opacity: 1; transform: translateY(0); }}
+  .fortune-button.no-cookie-image .cookie-fallback {{ display: grid; }}
+  .fortune-message {{ position: absolute; z-index: 1; top: 27%; left: 26%; width: 48%; height: 40%; box-sizing: border-box; display: grid; place-items: center; overflow: hidden; color: #514230; font-size: clamp(7px,1.8vw,9px); font-weight: 600; line-height: 1.08; text-align: center; overflow-wrap: anywhere; opacity: 0; visibility: hidden; transition: opacity 180ms ease; pointer-events: none; }}
+  .fortune-message.is-active {{ visibility: visible; }}
+  .fortune-message.is-visible {{ opacity: 1; }}
+  @media (max-width: 520px) {{ .app-header {{ grid-template-columns: minmax(0,1fr) min(170px,42vw); column-gap: 6px; }} .fortune-button {{ width: min(108px,28vw); margin-right: 0; }} .fortune-button.is-broken {{ width: min(168px,42vw); }} .fortune-message {{ font-size: 7px; }} }}
   @media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }} }}
 </style>
 <script>
   const messages = {json.dumps(fortune_messages, ensure_ascii=False)};
   const button = document.querySelector('.fortune-button');
   const message = document.querySelector('.fortune-message');
-  const cookieLeft = document.querySelector('.cookie-left');
+  const cookieHalves = document.querySelector('.cookie-left');
   const fortuneImage = new Image();
   let revealTimer = null;
   fortuneImage.onerror = () => button.classList.add('no-cookie-image');
   if ({'true' if fortune_cookie_data else 'false'}) {{
-    fortuneImage.src = 'data:image/jpeg;base64,{fortune_cookie_data}';
+    fortuneImage.src = 'data:image/png;base64,{fortune_cookie_data}';
   }} else {{
     button.classList.add('no-cookie-image');
   }}
@@ -208,7 +210,7 @@ fortune_html = f"""
     button.classList.remove('is-broken');
     void button.offsetWidth;
     button.classList.add('is-broken');
-    const breakDuration = parseFloat(window.getComputedStyle(cookieLeft).transitionDuration) * 1000;
+    const breakDuration = parseFloat(window.getComputedStyle(cookieHalves).transitionDuration) * 1000;
     revealTimer = window.setTimeout(() => {{
       message.textContent = nextMessage;
       message.classList.add('is-active');

@@ -116,3 +116,4 @@ Codex 가 파일을 바꿀 때마다 아래 표에 한 줄씩 더합니다(AGENT
 | 2026-12-07 | 제목 사진을 다시 2배 확대하고 제목을 사진 아래로 이동 | `app.py` | 사진 크기를 240×192px로 키우고 제목을 세로 배치 |
 | 2026-12-08 | 오른쪽 상단 포춘쿠키를 누르면 응원 문구가 랜덤으로 표시되게 요청 | `app.py`, `assets/fortune_cookie.jpg`, `docs/superpowers/specs/2026-12-08-fortune-cookie-design.md`, `docs/superpowers/plans/2026-12-08-fortune-cookie.md` | 제목 영역 오른쪽에 작은 쿠키를 배치하고 클릭 시 깨지는 애니메이션과 11개 응원 문구 중 하나를 표시 |
 | 2026-12-08 | 배포 후 iframe 인자 오류 수정 | `app.py` | `st.iframe`의 접근성 이름을 지원되는 `alt` 인자로 지정해 앱 시작 오류를 해결 |
+| 2026-12-08 | 포춘쿠키만 투명 배경으로 표시하고 문구를 쿠키 속 종이에 나타나게 수정 | `app.py`, `assets/fortune_cookie_cutout.png`, `docs/superpowers/specs/2026-12-08-fortune-cookie-design.md` | 배경 없는 쿠키 그림으로 바꾸고 클릭 시 랜덤 문구가 종이 위에 보이도록 배치 |
