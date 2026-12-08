@@ -218,7 +218,7 @@ fortune_html = f"""
   }});
 </script>
 """
-st.iframe(fortune_html, height="content", title="면접 도우미와 포춘쿠키")
+st.iframe(fortune_html, height="content", alt="면접 도우미와 포춘쿠키")
 st.write("어떤 직무든 채용 공고와 나의 경험을 바탕으로 예상 질문을 만들고, 두 내용을 연결해 답변을 준비합니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
