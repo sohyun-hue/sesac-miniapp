@@ -305,6 +305,11 @@ try:
     fortune_cookie_data = base64.b64encode(fortune_cookie_path.read_bytes()).decode("ascii")
 except OSError:
     fortune_cookie_data = ""
+fortune_cookie_closed_path = Path(__file__).parent / "assets" / "fortune_cookie_closed.png"
+try:
+    fortune_cookie_closed_data = base64.b64encode(fortune_cookie_closed_path.read_bytes()).decode("ascii")
+except OSError:
+    fortune_cookie_closed_data = ""
 fortune_messages = [
     "초록 물결이 톡톡 튀는 젊음처럼",
     "넓은 세상에서 큰 꿈을 펼쳐라",
@@ -325,6 +330,7 @@ fortune_html = f"""
     <h1>면접 질문 도우미</h1>
   </div>
   <button class="fortune-button" type="button" aria-label="포춘쿠키를 열고 응원 메시지 받기">
+    <span class="cookie-closed" aria-hidden="true"></span>
     <span class="cookie-half cookie-left" aria-hidden="true"></span>
     <span class="cookie-half cookie-right" aria-hidden="true"></span>
     <span class="cookie-fallback" aria-hidden="true">🥠</span>
@@ -340,13 +346,17 @@ fortune_html = f"""
   .fortune-button {{ grid-area: cookie; justify-self: end; align-self: start; position: relative; display: block; margin: 2px 10px 0 0; width: min(122px,30vw); aspect-ratio: 3 / 1; padding: 0; border: 0; background: transparent; cursor: pointer; transition: width 300ms ease; }}
   .fortune-button.is-broken {{ width: min(216px,46vw); }}
   .fortune-button:focus-visible {{ outline: 3px solid #69a77a; outline-offset: 2px; border-radius: 12px; }}
-  .cookie-half {{ position: absolute; inset: 0; background-image: url("data:image/png;base64,{fortune_cookie_data}"); background-size: 100% 100%; background-repeat: no-repeat; transition: transform 440ms cubic-bezier(.2,.8,.25,1); }}
-  .cookie-left {{ clip-path: polygon(0 0,50% 0,50% 100%,0 100%); transform: translateX(1px) rotate(-1deg); }}
-  .cookie-right {{ clip-path: polygon(50% 0,100% 0,100% 100%,50% 100%); transform: translateX(-1px) rotate(1deg); }}
+  .cookie-closed {{ position: absolute; inset: 0; background: url("data:image/png;base64,{fortune_cookie_closed_data}") center/100% 100% no-repeat; opacity: 1; transform: scale(1); transition: opacity 180ms ease, transform 440ms cubic-bezier(.2,.8,.25,1); }}
+  .cookie-half {{ position: absolute; inset: 0; background-image: url("data:image/png;base64,{fortune_cookie_data}"); background-size: 100% 100%; background-repeat: no-repeat; opacity: 0; transition: opacity 180ms ease, transform 440ms cubic-bezier(.2,.8,.25,1); }}
+  .cookie-left {{ clip-path: polygon(0 0,50% 0,50% 100%,0 100%); transform: translateX(0) rotate(0); }}
+  .cookie-right {{ clip-path: polygon(50% 0,100% 0,100% 100%,50% 100%); transform: translateX(0) rotate(0); }}
+  .fortune-button.is-broken .cookie-closed {{ opacity: 0; transform: scale(.88); }}
+  .fortune-button.is-broken .cookie-half {{ opacity: 1; }}
   .fortune-button.is-broken .cookie-left {{ transform: translate(-10px,-4px) rotate(-5deg); }}
   .fortune-button.is-broken .cookie-right {{ transform: translate(10px,-4px) rotate(5deg); }}
   .cookie-fallback {{ display: none; position: absolute; inset: 0; place-content: center; font-size: 38px; line-height: 1; }}
   .fortune-button.no-cookie-image .cookie-half {{ display: none; }}
+  .fortune-button.no-cookie-image .cookie-closed {{ display: none; }}
   .fortune-button.no-cookie-image .cookie-fallback {{ display: grid; }}
   .fortune-message {{ position: absolute; z-index: 1; top: 27%; left: 26%; width: 48%; height: 40%; box-sizing: border-box; display: grid; place-items: center; overflow: hidden; color: #514230; font-family: 'Gowun Batang', serif; font-size: clamp(7px,1.8vw,9px); font-weight: 600; line-height: 1.08; text-align: center; overflow-wrap: anywhere; opacity: 0; visibility: hidden; transition: opacity 180ms ease; pointer-events: none; }}
   .fortune-message.is-active {{ visibility: visible; }}

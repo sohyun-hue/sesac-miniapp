@@ -120,3 +120,4 @@ Codex 가 파일을 바꿀 때마다 아래 표에 한 줄씩 더합니다(AGENT
 | 2026-12-08 | 배포 후 iframe 인자 오류 수정 | `app.py` | `st.iframe`의 접근성 이름을 지원되는 `alt` 인자로 지정해 앱 시작 오류를 해결 |
 | 2026-12-08 | 포춘쿠키만 투명 배경으로 표시하고 문구를 쿠키 속 종이에 나타나게 수정 | `app.py`, `assets/fortune_cookie_cutout.png`, `docs/superpowers/specs/2026-12-08-fortune-cookie-design.md` | 배경 없는 쿠키 그림으로 바꾸고 클릭 시 랜덤 문구가 종이 위에 보이도록 배치 |
 | 2026-12-08 | 공고 URL을 자동으로 읽고 별 버튼을 추가하며 쿠키 글꼴을 에필로그 분위기로 변경 | `app.py`, `requirements.md`, `README.md`, `docs/superpowers/specs/2026-12-08-fortune-cookie-design.md` | URL 입력 확정 시 공고 본문을 추출하고, 쿠키와 같은 그림체의 금색 별 버튼으로 다시 불러올 수 있게 하며, 쿠키 문구에 고운바탕을 적용 |
+| 2026-12-09 | 처음에는 닫힌 포춘쿠키가 보이고 클릭하면 열리도록 수정 | `app.py`, `assets/fortune_cookie_closed.png`, `docs/superpowers/specs/2026-12-08-fortune-cookie-design.md` | 닫힌 쿠키 이미지로 시작하고 클릭 시 열린 쿠키와 랜덤 응원 문구가 나타나도록 상태 전환을 변경 |
