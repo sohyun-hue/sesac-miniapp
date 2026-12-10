@@ -84,11 +84,9 @@ questions 목록에 공고 기반 질문 3개, 경험 기반 질문 2개 순으�
 
 ## STEP 2 기법 적용
 
-| 항목 | 적용 내용 |
-|---|---|
-| AI 호출 전환 | `solar.py`의 `chat()`에서 직접 HTTP 요청을 보내던 코드를 LangChain의 `ChatUpstage`로 바꿨습니다. 예상 질문 생성과 선택한 질문 분석 모두 이 함수를 거칩니다. |
-| 적용한 기법과 위치 | 구조화 출력을 `app.py`의 `feature_1()`에 적용했습니다. `solar.py`의 `chat()`에서 `with_structured_output()`으로 JSON 스키마를 요청하고, `app.py`의 `InterviewQuestions`에서 내용이 있는 문자열 5개인지 검증합니다. |
-| 달라진 점 | 이전에는 모델이 붙인 번호를 읽어 질문 선택 목록을 만들었습니다. 이제 검증된 질문 목록 하나를 화면 표시와 선택 메뉴에 함께 사용합니다. 화면 번호는 `app.py`의 `format_questions()`에서 붙입니다. |
+- 적용한 기법: 구조화 출력
+- 적용한 곳(파일과 함수): `solar.py`의 `chat()`에서 `ChatUpstage.with_structured_output()`으로 응답을 받고, `app.py`의 `InterviewQuestions`와 `feature_1()`에서 질문 목록을 검증하고 사용합니다.
+- 달라진 점: 자유 형식 답변에서 번호를 읽어 질문을 나누는 대신, 검증된 질문 5개를 목록으로 받아 화면 표시와 선택 메뉴에 함께 사용합니다. 화면 번호는 `app.py`의 `format_questions()`에서 붙입니다.
 
 ## 제출 전 확인
 
@@ -131,3 +129,4 @@ Codex 가 파일을 바꿀 때마다 아래 표에 한 줄씩 더합니다(AGENT
 | 2026-12-08 | 공고 URL을 자동으로 읽고 별 버튼을 추가하며 쿠키 글꼴을 에필로그 분위기로 변경 | `app.py`, `requirements.md`, `README.md`, `docs/superpowers/specs/2026-12-08-fortune-cookie-design.md` | URL 입력 확정 시 공고 본문을 추출하고, 쿠키와 같은 그림체의 금색 별 버튼으로 다시 불러올 수 있게 하며, 쿠키 문구에 고운바탕을 적용 |
 | 2026-12-09 | 처음에는 닫힌 포춘쿠키가 보이고 클릭하면 열리도록 수정 | `app.py`, `assets/fortune_cookie_closed.png`, `docs/superpowers/specs/2026-12-08-fortune-cookie-design.md` | 닫힌 쿠키 이미지로 시작하고 클릭 시 열린 쿠키와 랜덤 응원 문구가 나타나도록 상태 전환을 변경 |
 | 2026-12-10 | AI 호출을 ChatUpstage로 바꾸고 구조화 출력 적용 | `solar.py`, `app.py`, `test_app.py`, `pyproject.toml`, `uv.lock`, `README.md` | 질문 생성·분석 호출을 LangChain으로 전환하고, 검증된 질문 목록을 화면과 선택 메뉴에 함께 사용하도록 바꾼 뒤 STEP 2 기법을 정리 |
+| 2026-12-10 | STEP 2 기법 적용 설명을 지정한 형식으로 정리 | `README.md` | 구조화 출력의 적용 기법, 파일·함수 위치, 달라진 점을 글머리표로 명시 |
