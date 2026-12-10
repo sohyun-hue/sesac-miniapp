@@ -70,7 +70,7 @@ def load_app_functions():
     allowed_constants = {"SYSTEM_PROMPT", "MODEL", "TEMPERATURE", "MAX_TOKENS"}
     for node in tree.body:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
-            if isinstance(node, ast.ImportFrom) and node.module == "solar":
+            if isinstance(node, ast.ImportFrom) and node.module in {"solar", "pydantic"}:
                 selected.append(node)
             elif isinstance(node, ast.Import) and any(alias.name == "os" for alias in node.names):
                 selected.append(node)
@@ -78,7 +78,11 @@ def load_app_functions():
             names = {target.id for target in node.targets if isinstance(target, ast.Name)}
             if names & allowed_constants:
                 selected.append(node)
-        elif isinstance(node, ast.FunctionDef) and node.name.startswith("feature_"):
+        elif isinstance(node, ast.ClassDef) and node.name == "InterviewQuestions":
+            selected.append(node)
+        elif isinstance(node, ast.FunctionDef) and (
+            node.name.startswith("feature_") or node.name == "format_questions"
+        ):
             selected.append(node)
 
     namespace = {"__name__": "app_functions_for_test"}
@@ -151,7 +155,8 @@ def run_case(case, functions):
         return judgment, evidence
 
     try:
-        answer = str(call_feature(function, case["inputs"]))
+        result = call_feature(function, case["inputs"])
+        answer = functions["format_questions"](result) if isinstance(result, list) else result
     except Exception as error:
         answer = f"기능 함수 실행 중 {type(error).__name__}: {error}"
     try:

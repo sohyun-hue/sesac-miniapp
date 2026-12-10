@@ -9,4 +9,7 @@ dependencies = [
     "requests>=2.32",
     "python-dotenv>=1.0",
     "watchdog>=7.1.1",
+    "langchain-upstage>=0.7.7",
+    "openai>=3.66.0",
+    "pydantic>=2.14.4",
 ]
