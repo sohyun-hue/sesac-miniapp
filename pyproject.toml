@@ -12,4 +12,5 @@ dependencies = [
     "langchain-upstage>=0.7.7",
     "openai>=3.66.0",
     "pydantic>=2.14.4",
+    "psycopg[binary]>=3.3.10,<4",
 ]

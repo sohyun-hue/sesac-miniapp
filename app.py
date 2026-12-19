@@ -21,7 +21,11 @@ from openai import (
     ContentFilterFinishReasonError,
     LengthFinishReasonError,
 )
+from psycopg import Error as DatabaseError
+from psycopg.errors import UndefinedTable
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from rag import DOCUMENT_TITLE, answer_from_document
 
 from solar import chat
 
@@ -302,14 +306,52 @@ def run_feature(feature, *inputs):
     return None
 
 
+def show_document_questions():
+    with st.container(border=True, key="document_questions"):
+        st.subheader("직무 문서에 질문하기")
+        st.caption(f"{DOCUMENT_TITLE} · 면접 연습용 가상 문서")
+        with st.form("document_question_form"):
+            question = st.text_input("직무 문서 질문", placeholder="예: 입사 첫 달에는 어떤 일을 하나요?")
+            submitted = st.form_submit_button("문서에서 답 찾기")
+
+        if submitted:
+            st.session_state.pop("document_answer", None)
+            question = question.strip()
+            if not question:
+                st.info("직무 문서에 물어볼 질문을 적어 주세요.")
+            elif not os.getenv("SUPABASE_DB_URL"):
+                st.warning("직무 문서를 조회하려면 SUPABASE_DB_URL을 설정해 주세요.")
+            else:
+                try:
+                    result = run_feature(answer_from_document, question)
+                    if result:
+                        st.session_state["document_answer"] = (question, *result)
+                except UndefinedTable:
+                    st.warning("직무 문서를 먼저 적재해 주세요. README의 실행 방법을 참고해 주세요.")
+                except DatabaseError:
+                    st.error("직무 문서 저장소에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.")
+
+        result = st.session_state.get("document_answer")
+        if result:
+            asked_question, answer, paragraphs = result
+            st.markdown("**질문**")
+            st.write(asked_question)
+            st.markdown("**답변**")
+            st.write(answer)
+            if paragraphs:
+                st.markdown("**근거**")
+                for number, paragraph in paragraphs.items():
+                    st.markdown(f"**문단 {number}**")
+                    st.write(paragraph)
+
+
 load_dotenv(".env", override=True)  # 화면을 다시 그릴 때마다 .env 를 다시 읽습니다
 
 # Streamlit Community Cloud 에서는 Secrets 값을 환경 변수로 연결해 Solar 호출에 사용합니다.
 try:
-    if not os.getenv("UPSTAGE_API_KEY"):
-        secret_key = st.secrets.get("UPSTAGE_API_KEY")
-        if secret_key:
-            os.environ["UPSTAGE_API_KEY"] = str(secret_key)
+    for key in ("UPSTAGE_API_KEY", "SUPABASE_DB_URL"):
+        if not os.getenv(key) and (secret_value := st.secrets.get(key)):
+            os.environ[key] = str(secret_value)
 except (AttributeError, FileNotFoundError):
     pass
 
@@ -431,6 +473,8 @@ st.iframe(fortune_html, height="content", alt="면접 도우미와 포춘쿠키"
 st.write("어떤 직무든 채용 공고와 나의 경험을 바탕으로 예상 질문을 만들고, 두 내용을 연결해 답변을 준비합니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
+
+show_document_questions()
 
 job_post_url = st.text_input(
     "채용 공고 URL",

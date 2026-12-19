@@ -101,6 +101,46 @@ questions 목록에 공고 기반 질문 3개, 경험 기반 질문 2개 순으�
 - [v] 아래 "프롬프트와 수정 이력" 표에 기록이 쌓였습니다
 - [v] 저장소에 API 키가 없습니다
 
+## RAG 적용
+
+- 적재한 문서: 면접 연습용으로 직접 작성한 가상의 신입 백엔드 개발자 직무 소개 ([`data/weekend_backend_role.txt`](data/weekend_backend_role.txt))
+- 청크 개수: 3
+- 실행 화면(답이 있는 질문 2개와 답이 없는 질문 1개의 화면 캡처):
+
+![답이 있는 질문 1](images/rag-q1.png)
+
+![답이 있는 질문 2](images/rag-q2.png)
+
+![답이 없는 질문](images/rag-q3.png)
+
+- 막힌 곳: 로컬에서 미니 앱의 `.env`에 Supabase 접속 주소가 없어 8일차에 설정해 둔 `SUPABASE_DB_URL`을 사용했습니다. 공개 앱의 Secrets 설정과 배포 확인이 남았습니다.
+
+### 문서와 처리 과정
+
+1. `data/weekend_backend_role.txt`를 빈 줄 기준으로 문단 3개로 나누고 위에서부터 번호를 매겼습니다.
+2. `solar-embedding-2`로 문단을 임베딩해 Supabase의 `sesac_miniapp_rag_chunks` 테이블에 문서 이름 `weekend_backend_role`로 적재했습니다. 문서 전용 테이블과 이름을 사용해 8일차 기업 청크와 분리했습니다.
+3. 질문도 같은 모델로 임베딩하고, 해당 문서에서 코사인 거리가 가까운 문단을 최대 3개 검색합니다.
+4. Solar가 검색 결과를 읽고 답변과 근거 문단 번호를 반환합니다. 앱은 그 번호의 문단 원문을 표시합니다. 근거를 확인할 수 없으면 실제 회사의 채용 공고나 채용 담당자에게 확인하도록 안내합니다.
+
+### 실행 방법
+
+미니 앱의 `.env` 또는 실행 환경에 `UPSTAGE_API_KEY`와 `SUPABASE_DB_URL`을 설정한 뒤, 미니 앱 저장소에서 실행합니다. Streamlit 배포 환경에서는 같은 이름으로 Secrets를 설정합니다.
+
+```bash
+uv run python rag.py
+uv run streamlit run app.py
+```
+
+8일차의 `.env`에 Supabase 접속 주소를 이미 설정했다면, 위 두 명령에서 `uv run` 뒤에 `--env-file ../sesac-step2-practice/내작업/day08_RAG_문서구조화_벡터검색/.env`를 붙여 해당 설정을 사용할 수 있습니다.
+
+### 질문 3개와 결과
+
+| 질문 | 화면에서 확인한 결과 |
+|---|---|
+| 신입 백엔드 개발자는 어떤 API를 개발하나요? | 주문 API를 개발한다고 답하고 문단 1의 원문을 표시했습니다. |
+| 입사 첫 달에는 어떤 일을 하나요? | 멘토와 함께 기존 주문 API의 동작을 파악하고 자동화 테스트를 작성한다고 답하고 문단 2의 원문을 표시했습니다. |
+| 이 직무의 신입 연봉은 얼마인가요? | 답변 근거를 찾지 못했다고 알리고, 실제 채용 공고나 채용 담당자에게 확인하도록 안내했습니다. |
+
 ## 프롬프트와 수정 이력
 
 Codex 가 파일을 바꿀 때마다 아래 표에 한 줄씩 더합니다(AGENTS.md 의 README 자동 기록 규칙).
@@ -130,3 +170,5 @@ Codex 가 파일을 바꿀 때마다 아래 표에 한 줄씩 더합니다(AGENT
 | 2026-12-09 | 처음에는 닫힌 포춘쿠키가 보이고 클릭하면 열리도록 수정 | `app.py`, `assets/fortune_cookie_closed.png`, `docs/superpowers/specs/2026-12-08-fortune-cookie-design.md` | 닫힌 쿠키 이미지로 시작하고 클릭 시 열린 쿠키와 랜덤 응원 문구가 나타나도록 상태 전환을 변경 |
 | 2026-12-10 | AI 호출을 ChatUpstage로 바꾸고 구조화 출력 적용 | `solar.py`, `app.py`, `test_app.py`, `pyproject.toml`, `uv.lock`, `README.md` | 질문 생성·분석 호출을 LangChain으로 전환하고, 검증된 질문 목록을 화면과 선택 메뉴에 함께 사용하도록 바꾼 뒤 STEP 2 기법을 정리 |
 | 2026-12-10 | STEP 2 기법 적용 설명을 지정한 형식으로 정리 | `README.md` | 구조화 출력의 적용 기법, 파일·함수 위치, 달라진 점을 글머리표로 명시 |
+| 2026-12-19 | 미니 앱에 RAG를 붙이고 질문 3개 및 화면 캡처로 확인 | `app.py`, `rag.py`, `data/weekend_backend_role.txt`, `.env.example`, `pyproject.toml`, `uv.lock`, `images/rag-q1.png`, `images/rag-q2.png`, `images/rag-q3.png`, `README.md` | 가상 직무 소개를 Supabase에 적재하고 문단 근거를 보여 주는 질의응답을 추가 |
+| 2026-12-19 | 11일차 주말 과제 체크리스트로 완료 여부 확인 | `README.md` | 제출 양식의 RAG 적용 제목과 네 항목을 추가하고 공개 환경 확인 상태를 기록 |
