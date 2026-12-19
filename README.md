@@ -113,7 +113,7 @@ questions 목록에 공고 기반 질문 3개, 경험 기반 질문 2개 순으�
 
 ![답이 없는 질문](images/rag-q3.png)
 
-- 막힌 곳: 로컬에서 미니 앱의 `.env`에 Supabase 접속 주소가 없어 8일차에 설정해 둔 `SUPABASE_DB_URL`을 사용했습니다. 공개 앱의 Secrets 설정과 배포 확인이 남았습니다.
+- 막힌 곳: 로컬에서 미니 앱의 `.env`에 Supabase 접속 주소가 없어 8일차에 설정해 둔 `SUPABASE_DB_URL`을 사용했습니다. 공개 앱은 Streamlit Secrets에 `SUPABASE_DB_URL`을 추가해 연결했습니다.
 
 ### 문서와 처리 과정
 
@@ -134,6 +134,8 @@ uv run streamlit run app.py
 8일차의 `.env`에 Supabase 접속 주소를 이미 설정했다면, 위 두 명령에서 `uv run` 뒤에 `--env-file ../sesac-step2-practice/내작업/day08_RAG_문서구조화_벡터검색/.env`를 붙여 해당 설정을 사용할 수 있습니다.
 
 ### 질문 3개와 결과
+
+로컬 앱과 공개 앱에서 각각 아래 세 질문을 확인했습니다.
 
 | 질문 | 화면에서 확인한 결과 |
 |---|---|
@@ -172,3 +174,4 @@ Codex 가 파일을 바꿀 때마다 아래 표에 한 줄씩 더합니다(AGENT
 | 2026-12-10 | STEP 2 기법 적용 설명을 지정한 형식으로 정리 | `README.md` | 구조화 출력의 적용 기법, 파일·함수 위치, 달라진 점을 글머리표로 명시 |
 | 2026-12-19 | 미니 앱에 RAG를 붙이고 질문 3개 및 화면 캡처로 확인 | `app.py`, `rag.py`, `data/weekend_backend_role.txt`, `.env.example`, `pyproject.toml`, `uv.lock`, `images/rag-q1.png`, `images/rag-q2.png`, `images/rag-q3.png`, `README.md` | 가상 직무 소개를 Supabase에 적재하고 문단 근거를 보여 주는 질의응답을 추가 |
 | 2026-12-19 | 11일차 주말 과제 체크리스트로 완료 여부 확인 | `README.md` | 제출 양식의 RAG 적용 제목과 네 항목을 추가하고 공개 환경 확인 상태를 기록 |
+| 2026-12-20 | 11일차 주말 과제 배포와 제출 | `README.md` | 공개 앱의 Secrets 설정과 질문 3개의 재검증 결과를 기록 |
