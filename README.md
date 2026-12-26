@@ -175,3 +175,4 @@ Codex 가 파일을 바꿀 때마다 아래 표에 한 줄씩 더합니다(AGENT
 | 2026-12-19 | 미니 앱에 RAG를 붙이고 질문 3개 및 화면 캡처로 확인 | `app.py`, `rag.py`, `data/weekend_backend_role.txt`, `.env.example`, `pyproject.toml`, `uv.lock`, `images/rag-q1.png`, `images/rag-q2.png`, `images/rag-q3.png`, `README.md` | 가상 직무 소개를 Supabase에 적재하고 문단 근거를 보여 주는 질의응답을 추가 |
 | 2026-12-19 | 11일차 주말 과제 체크리스트로 완료 여부 확인 | `README.md` | 제출 양식의 RAG 적용 제목과 네 항목을 추가하고 공개 환경 확인 상태를 기록 |
 | 2026-12-20 | 11일차 주말 과제 배포와 제출 | `README.md` | 공개 앱의 Secrets 설정과 질문 3개의 재검증 결과를 기록 |
+| 2026-12-26 | 직무 문서 질문 영역 이름을 포트폴리오 작성 도우미로 변경 | `app.py` | 기존 직무 문서 질문 영역의 제목을 변경 |

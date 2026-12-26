@@ -308,7 +308,7 @@ def run_feature(feature, *inputs):
 
 def show_document_questions():
     with st.container(border=True, key="document_questions"):
-        st.subheader("직무 문서에 질문하기")
+        st.subheader("포트폴리오 작성 도우미")
         st.caption(f"{DOCUMENT_TITLE} · 면접 연습용 가상 문서")
         with st.form("document_question_form"):
             question = st.text_input("직무 문서 질문", placeholder="예: 입사 첫 달에는 어떤 일을 하나요?")
